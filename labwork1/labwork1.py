@@ -2,7 +2,7 @@ import math
 
 # ex1.py
 radius = input("Enter circle radius:")
-area = 3.14 * float(radius)**2
+area = math.pi * float(radius) ** 2
 print(f"Circle area = {area}")
 
 # ex2.py
@@ -13,11 +13,11 @@ print(f"{c_temp} (C) = {f_temp} (F)")
 # ex3.py
 num = int(input("Enter a number? "))
 
-if num <=1:
+if num <= 1:
     print(f"{num} is not a prime number")
 else:
     is_prime = True
-    for i in range(2, num):
+    for i in range(2, int(math.sqrt(num)) + 1):
         if num % i == 0:
             is_prime = False
             break
@@ -31,10 +31,13 @@ num = int(input("Enter a number? "))
 if num <= 1:
     print(f"{num} is a NOT perfect number")
 else:
-    divisor_sum = 0
-    for i in range(1, num):
+    divisor_sum = 1
+    for i in range(2, int(math.sqrt(num)) + 1):
         if num % i == 0:
             divisor_sum += i
+            pair = num // i
+            if pair != i:
+                divisor_sum += pair
     if divisor_sum == num:
         print(f"{num} is a perfect number")
     else:
@@ -84,11 +87,10 @@ print(result)
 
 # ex9.py
 def calculate_factorial(n):
-    if n == 0:
-        return 1
-    
+    if n < 0:
+        raise ValueError("factorial is not defined for negative numbers")
     result = 1
-    for i in range(1, n + 1):
+    for i in range(2, n + 1):
         result *= i
     return result
 n = int(input("Enter a number to compute its factorial: "))
@@ -103,7 +105,7 @@ print(divisors)
 
 # ex11.py
 def calculate_distance(x1, y1, x2, y2):
-    return math.sqrt((x2 - x1)**2 + (y2 - y1)**2)
+    return math.hypot(x2 - x1, y2 - y1)
 
 x1 = float(input("Enter x1: "))
 y1 = float(input("Enter y1: "))

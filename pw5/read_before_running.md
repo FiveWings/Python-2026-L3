@@ -1,4 +1,9 @@
-# How to run (VERY IMPORTANT BC IF U DONT U CANNOT RUN)
+# How to run
 
-go up one folder (cd ..) so the directory is "..\Python-2026-L3"
-then execute the main python file as module (python -m pw5.main)
+From the repository root (`Python-2026-L3`):
+
+```
+python -m pw5.main
+```
+
+If `pw5/student.dat` already exists, the program loads it. Otherwise it asks for students, courses, and marks, then compresses the text files into `student.dat` when it exits.

@@ -8,11 +8,20 @@ from .output import show_courses, show_students_by_gpa
 
 
 def calculate_gpa(student: Student, courses: list[Course]) -> float:
+    marked = [
+        course
+        for course in courses
+        if course.course_id in student.marks and course.credits > 0
+    ]
+    if not marked:
+        return 0.0
+
     marks = np.array(
-        [student.marks[course.course_id] for course in courses]
+        [student.marks[course.course_id] for course in marked],
+        dtype=float,
     )
-    credits = np.array([course.credits for course in courses])
-    return np.average(marks, weights=credits)
+    credits = np.array([course.credits for course in marked], dtype=float)
+    return float(np.average(marks, weights=credits))
 
 
 def main(screen) -> None:

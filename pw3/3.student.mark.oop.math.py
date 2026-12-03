@@ -3,42 +3,62 @@ import math
 import numpy as np
 
 
-def get_input(screen, message): #show stuffs and wait for input
+def get_input(screen, message):
     screen.clear()
     screen.addstr(message)
     screen.refresh()
-    return screen.getstr().decode("utf-8")
+    return screen.getstr().decode("utf-8").strip()
 
 
-def pause(screen): #wait
+def get_number(screen, message, cast):
+    error = ""
+    while True:
+        raw = get_input(screen, f"{error}{message}")
+        try:
+            return cast(raw)
+        except ValueError:
+            error = "Please enter a valid number.\n"
+
+
+def pause(screen):
     screen.addstr("\nPress any key to continue...")
     screen.refresh()
     screen.getch()
 
 
-def calc_gpa(student_id, courses, marks): #def to calculate gpa
+def floor_mark(score):
+    """Floor a mark to one decimal place without binary float error."""
+    return math.floor(score * 10 + 1e-8) / 10
+
+
+def calc_gpa(student_id, courses, marks):
     student_marks = []
     course_credits = []
 
     for course in courses:
         course_id = course["id"]
-
-        if student_id in marks[course_id]:
-            student_marks.append(marks[course_id][student_id])
+        course_marks = marks.get(course_id, {})
+        if student_id in course_marks and course["credits"] > 0:
+            student_marks.append(course_marks[student_id])
             course_credits.append(course["credits"])
 
-    mark_array = np.array(student_marks)
-    credit_array = np.array(course_credits)
+    if not student_marks:
+        return 0.0
 
-    return np.average(mark_array, weights=credit_array)
+    return float(
+        np.average(
+            np.array(student_marks),
+            weights=np.array(course_credits),
+        )
+    )
 
 
 def main(screen):
     curses.echo()
 
     screen.addstr("NICE LABWORK\n\n")
-    number_of_students = int(
-        get_input(screen, "Number of students: ")
+    number_of_students = get_number(
+        screen, "Number of students: ", int
     )
 
     students = []
@@ -65,8 +85,8 @@ def main(screen):
         })
 
     screen.addstr("\n")
-    number_of_courses = int(
-        get_input(screen, "Number of courses: ")
+    number_of_courses = get_number(
+        screen, "Number of courses: ", int
     )
 
     courses = []
@@ -81,12 +101,11 @@ def main(screen):
             f"Enter the name for course {course_number} "
             f"({course_id}): ",
         )
-        credits = float(
-            get_input(
-                screen,
-                f"Enter the number of credits for course "
-                f"{course_name} ({course_id}): ",
-            )
+        credits = get_number(
+            screen,
+            f"Enter the number of credits for course "
+            f"{course_name} ({course_id}): ",
+            float,
         )
 
         courses.append({
@@ -101,15 +120,15 @@ def main(screen):
         marks[course_id] = {}
 
         for student in students:
-            score = float(
-                get_input(
+            score = floor_mark(
+                get_number(
                     screen,
                     f"Enter the GPA mark for student "
                     f"{student['name']} ({student['id']}) "
                     f"in course {course['name']} ({course_id}): ",
+                    float,
                 )
             )
-            score = math.floor(score * 10) / 10
             marks[course_id][student["id"]] = score
 
     for student in students:
